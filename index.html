@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>eBnS: Escrow-protected checkout for Ghana’s social-media sellers</title>
+
+<!-- Fonts: Manrope for everything, JetBrains Mono for the USSD screen -->
+<!-- Automated browsers (PDF export) get the static, fully revealed version -->
+<script>if (navigator.webdriver || /[?&]export\b/.test(location.search)) document.documentElement.classList.add('export');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+/* ===========================================
+   THEME: ELECTRIC STUDIO, IN eBnS BRAND COLOURS
+   Change these variables to restyle the whole deck.
+   =========================================== */
+:root {
+    --blue: #0558FD;          /* eBnS logo blue */
+    --blue-deep: #0441BD;
+    --blue-soft: #E8EFFF;
+    --blue-mist: #A9C2FF;
+    --ink: #0E172C;           /* eBnS logo navy */
+    --ink-2: #3A4459;
+    --muted: #6B7488;
+    --line: #DCE1EA;
+    --paper: #FFFFFF;
+    --paper-2: #F4F6FA;
+    --green: #16A34A;
+    --green-deep: #166534;
+    --green-soft: #E3F5EA;
+    --red: #E5484D;
+    --red-soft: #FDECEC;
+
+    --font: 'Manrope', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+
+    --pad: 120px;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+    --stage-bg: #0b0e16;
+    --slide-bg: #FFFFFF;
+}
+
+/* ===========================================
+   RESET
+   =========================================== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ===========================================
+   FIXED 16:9 STAGE (viewport-base.css, in full)
+   =========================================== */
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--stage-bg, #000); }
+.deck-viewport { position: fixed; inset: 0; overflow: hidden; background: var(--stage-bg, #000); }
+.deck-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0; background: var(--slide-bg, #fff); }
+.slide { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; display: block; visibility: hidden; opacity: 0; pointer-events: none; background: var(--slide-bg, #fff); }
+.slide.active, .slide.visible { visibility: visible; opacity: 1; pointer-events: auto; z-index: 1; }
+img, video, canvas, svg { max-width: 100%; max-height: 100%; }
+.deck-controls { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 1000; }
+@media print {
+    html, body { width: 1920px; height: auto; overflow: visible; background: #fff; }
+    .deck-viewport { position: static; overflow: visible; background: #fff; }
+    .deck-stage { position: static; width: auto; height: auto; transform: none !important; background: none; }
+    .slide { position: relative; display: block !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; width: 1920px; height: 1080px; break-after: page; page-break-after: always; }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .deck-controls, .notes-panel, .progress, .edit-toggle, .edit-hotzone { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.2s !important; }
+}
+
+/* ===========================================
+   TYPE + SHARED SLIDE CHROME
+   =========================================== */
+body { font-family: var(--font); color: var(--ink); -webkit-font-smoothing: antialiased; }
+.slide { transition: opacity .45s ease; }
+
+/* Section label + page number across the top */
+.hdr { position: absolute; top: 64px; left: var(--pad); right: var(--pad); display: flex; justify-content: space-between; align-items: center;
+       font-size: 20px; font-weight: 700; letter-spacing: .22em; color: var(--muted); }
+.hdr .sec { display: flex; align-items: center; gap: 16px; color: var(--blue); }
+.hdr .sec::before { content: ""; width: 14px; height: 14px; background: var(--blue); }
+.on-blue .hdr, .on-blue .hdr .sec { color: rgba(255,255,255,.8); }
+.on-blue .hdr .sec::before { background: #fff; }
+
+/* Slide headline */
+.t { position: absolute; left: var(--pad); top: 128px; width: 1560px; font-size: 76px; font-weight: 800; line-height: 1.04; letter-spacing: -.035em; }
+.t em { font-style: normal; color: var(--blue); }
+
+/* Content area below headline */
+.body { position: absolute; left: var(--pad); right: var(--pad); top: 330px; bottom: 120px; }
+
+/* Footnote / source line */
+.src { position: absolute; left: var(--pad); right: var(--pad); bottom: 52px; font-size: 19px; color: var(--muted); line-height: 1.4; }
+
+/* Ink accent bar on the edge of a blue panel (signature element) */
+.edge { position: absolute; left: 0; width: 24px; background: var(--ink); z-index: 2; }
+
+/* Utilities */
+.label { font-size: 20px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.big { font-weight: 800; letter-spacing: -.04em; line-height: .95; }
+.blue { color: var(--blue); }
+.card { background: var(--paper-2); border-radius: 28px; padding: 44px; }
+.icon { width: 72px; height: 72px; object-fit: contain; }
+.icon-chip { width: 112px; height: 112px; border-radius: 28px; background: var(--blue-soft); display: grid; place-items: center; }
+.icon-chip.ink { background: var(--ink); }
+.icon-chip.white { background: #fff; }
+.icon-chip img { width: 60px; height: 60px; }
+
+/* ===========================================
+   REVEAL ANIMATIONS
+   Add class "r" to animate in. Set --d for stagger delay.
+   =========================================== */
+.r { opacity: 0; transform: translateY(34px); transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: var(--d, 0s); }
+.slide.visible .r { opacity: 1; transform: none; }
+.r-scale { opacity: 0; transform: scale(.9); transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: var(--d, 0s); }
+.slide.visible .r-scale { opacity: 1; transform: none; }
+.panel-rise { transform: scaleY(0); transform-origin: bottom; transition: transform 1s var(--ease); }
+.slide.visible .panel-rise { transform: scaleY(1); }
+.draw { stroke-dasharray: 2400; stroke-dashoffset: 2400; transition: stroke-dashoffset 2s var(--ease) .4s; }
+.slide.visible .draw { stroke-dashoffset: 0; }
+.grow-x { transform: scaleX(0); transform-origin: left; transition: transform 1.1s var(--ease); transition-delay: var(--d, .3s); }
+.slide.visible .grow-x { transform: none; }
+
+/* ===========================================
+   STATIC EXPORT MODE (PDF export, headless capture, printing)
+   Animations jump to their final state; presenter UI is hidden.
+   =========================================== */
+html.export .r, html.export .r-scale { opacity: 1 !important; transform: none !important; transition: none !important; }
+html.export .panel-rise, html.export .grow-x { transform: none !important; transition: none !important; }
+html.export .draw { stroke-dashoffset: 0 !important; transition: none !important; }
+html.export .slide { transition: none !important; }
+html.export .progress, html.export .counter, html.export .notes-panel,
+html.export .edit-toggle, html.export .edit-hotzone, html.export .toast { display: none !important; }
+@media print {
+    .r, .r-scale { opacity: 1 !important; transform: none !important; }
+    .panel-rise, .grow-x { transform: none !important; }
+    .draw { stroke-dashoffset: 0 !important; }
+    .counter { display: none !important; }
+}
+
+/* ===========================================
+   SPLIT LAYOUT (title, statement and ask slides)
+   White top, eBnS-blue bottom panel, ink edge bar.
+   =========================================== */
+.split-bottom { position: absolute; left: 0; right: 0; bottom: 0; background: var(--blue); color: #fff; }
+
+/* ===========================================
+   PHONE MOCK-UPS (slides 3, 7, 8)
+   =========================================== */
+.phone { width: 420px; height: 680px; border-radius: 56px; background: var(--ink); padding: 14px; box-shadow: 0 40px 80px -30px rgba(14,23,44,.45); }
+.phone .scr { width: 100%; height: 100%; border-radius: 44px; background: #fff; overflow: hidden; position: relative; padding: 52px 28px 28px; font-size: 22px; }
+.phone .scr::before { content: ""; position: absolute; top: 14px; left: 50%; width: 110px; height: 26px; margin-left: -55px; border-radius: 20px; background: var(--ink); }
+.scr h4 { font-size: 26px; font-weight: 800; margin-bottom: 18px; }
+.btn { border-radius: 16px; padding: 18px; text-align: center; font-weight: 800; font-size: 22px; }
+.btn.pri { background: var(--blue); color: #fff; }
+.btn.sec { border: 2px solid var(--line); color: var(--ink-2); margin-top: 12px; }
+
+/* Chat bubbles */
+.bub { padding: 16px 20px; border-radius: 22px; font-size: 22px; font-weight: 600; line-height: 1.3; max-width: 82%; }
+.bub.in { background: var(--paper-2); border-bottom-left-radius: 6px; }
+.bub.out { background: var(--blue); color: #fff; border-bottom-right-radius: 6px; margin-left: auto; }
+.bub-meta { font-size: 16px; color: var(--muted); margin: 6px 4px 14px; }
+.bub-meta.right { text-align: right; }
+
+/* ===========================================
+   PRESENTER UI (outside the slide stage)
+   =========================================== */
+.progress { position: fixed; left: 0; bottom: 0; height: 4px; background: var(--blue); z-index: 1001; transition: width .4s var(--ease); }
+.counter { position: fixed; right: 20px; bottom: 14px; z-index: 1001; font: 600 13px var(--font); color: rgba(255,255,255,.55); letter-spacing: .1em; }
+
+.notes { display: none; }  /* Speaker notes live in each slide; shown in the panel below */
+.notes-panel { position: fixed; left: 0; right: 0; bottom: 0; max-height: 42vh; overflow: auto; z-index: 1002;
+    background: rgba(14,23,44,.96); color: #e8ecf5; font: 500 17px/1.55 var(--font); padding: 22px 32px 30px;
+    transform: translateY(100%); transition: transform .35s var(--ease); border-top: 3px solid var(--blue); }
+.notes-panel.open { transform: none; }
+.notes-panel .np-head { display: flex; justify-content: space-between; font-weight: 800; letter-spacing: .14em; font-size: 13px; color: var(--blue-mist); margin-bottom: 12px; }
+.notes-panel p { margin: 0 0 10px; max-width: 1100px; }
+.notes-panel .dir { color: #9fb3d9; font-style: italic; }
+.notes-panel h5 { font-size: 13px; letter-spacing: .14em; color: var(--blue-mist); margin: 18px 0 8px; }
+
+/* Inline editing */
+.edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer; }
+.edit-toggle { position: fixed; top: 16px; left: 16px; z-index: 10001; width: 44px; height: 44px; border-radius: 12px; border: 0;
+    background: var(--blue); color: #fff; font-size: 20px; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+.edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+body.editing [data-edit]:hover { outline: 2px dashed var(--blue); outline-offset: 4px; }
+body.editing [contenteditable="true"]:focus { outline: 3px solid var(--blue); outline-offset: 4px; }
+.toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; font: 600 14px var(--font);
+    padding: 10px 18px; border-radius: 10px; z-index: 10002; opacity: 0; transition: opacity .3s; pointer-events: none; }
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+<!-- =========================================================
+     01 · TITLE
+     ========================================================= -->
+<section class="slide" data-title="Title">
+    <img src="assets/logo-dark.png" alt="eBnS" class="r" style="position:absolute;left:120px;top:110px;height:120px;--d:.15s">
+    <div class="hdr" style="top:150px;justify-content:flex-end"><span class="r" style="--d:.2s">GRANT PITCH · ACCRA · 2026</span></div>
+    <h1 class="r" style="position:absolute;left:120px;top:300px;width:1600px;font-size:108px;font-weight:800;line-height:1.02;letter-spacing:-.04em;--d:.3s">
+        Escrow-protected checkout for <span class="blue">Ghana’s social-media sellers.</span></h1>
+    <div class="split-bottom panel-rise" style="height:440px"></div>
+    <div class="edge" style="top:640px;height:440px"></div>
+    <div class="r" style="position:absolute;left:120px;bottom:120px;color:#fff;--d:.7s">
+        <div class="label" style="color:rgba(255,255,255,.7);margin-bottom:18px">Founders</div>
+        <div style="font-size:36px;font-weight:600">Jessica Asamoah · Nii Adjei-Boye · Derrick Sarpong</div>
+    </div>
+    <div class="r" style="position:absolute;right:120px;top:712px;text-align:right;color:#fff;--d:.9s">
+        <div style="font-size:80px;font-weight:800;letter-spacing:-.03em;line-height:1;text-decoration:line-through;text-decoration-thickness:7px;text-decoration-color:var(--ink)">“Ei. What if you scam me?”</div>
+        <div style="font-size:28px;font-weight:500;opacity:.85;margin-top:20px">The message we’re here to end.</div>
+    </div>
+</section>
+
+<!-- =========================================================
+     02 · THE BUYER’S REPLY
+     ========================================================= -->
+<section class="slide on-blue" data-title="What if you scam me" style="background:var(--blue);color:#fff">
+    <div class="edge" style="top:0;height:1080px"></div>
+    <div class="hdr"><span class="sec">THE MOMENT</span><span>02 / 20</span></div>
+    <p class="r" style="position:absolute;left:180px;top:190px;width:1500px;font-size:44px;font-weight:600;line-height:1.3;--d:.1s">
+        Every day on Instagram and WhatsApp, honest sellers in Accra get the same reply:</p>
+    <!-- The buyer's reply, drawn as an incoming chat message -->
+    <div class="r-scale" style="position:absolute;left:180px;top:330px;--d:.6s">
+        <div style="background:#fff;color:var(--ink);border-radius:64px;border-bottom-left-radius:12px;padding:52px 80px 60px;font-size:150px;font-weight:800;letter-spacing:-.045em;line-height:1">“Ei. What if<br>you scam me?”</div>
+        <div style="font-size:24px;font-weight:700;letter-spacing:.14em;margin:16px 0 0 12px;opacity:.75">BUYER · JUST NOW</div>
+    </div>
+    <p class="r" style="position:absolute;left:180px;top:820px;width:1560px;font-size:44px;font-weight:600;line-height:1.3;--d:1.4s">
+        So buyers ask for pay-on-delivery, or walk away. <span style="color:var(--ink)">An honest seller loses a sale she should have made.</span></p>
+</section>
+
+<!-- =========================================================
+     03 · PROBLEM
+     ========================================================= -->
+<section class="slide" data-title="Problem">
+    <div class="hdr"><span class="sec">PROBLEM</span><span>03 / 20</span></div>
+    <h2 class="t r">Trust is broken online, and <em>both sides lose.</em></h2>
+    <div class="body" style="display:grid;grid-template-columns:500px minmax(0,1fr) 480px;gap:56px;align-items:start">
+        <!-- Illustrative chat -->
+        <div class="card r" style="--d:.2s;padding:36px;background:#fff;border:2px solid var(--line)">
+            <div class="bub in">Send MoMo first and I’ll dispatch today.</div>
+            <div class="bub-meta">Seller</div>
+            <div class="bub out">Sent. GHS 250 ✓</div>
+            <div class="bub-meta right">Buyer</div>
+            <div class="bub out">Hello? Where is my dress?</div>
+            <div class="bub-meta right">Seen · 3 days ago</div>
+            <div style="display:flex;align-items:center;gap:14px;background:var(--red-soft);color:var(--red);border-radius:16px;padding:16px 20px;font-weight:700;font-size:22px">
+                <img src="assets/icon-blocked.png" alt="" style="width:36px;height:36px">This account no longer exists</div>
+        </div>
+        <!-- The number -->
+        <div class="r" style="--d:.5s;padding-top:40px">
+            <div class="big" style="font-size:104px;color:var(--red)">GHS<br>600,000+</div>
+            <p style="font-size:32px;font-weight:500;line-height:1.35;margin-top:30px;color:var(--ink-2)">lost by Ghanaians to online shopping scams in ten months of 2025. <b style="color:var(--ink)">Only the reported cases.</b></p>
+        </div>
+        <!-- Who loses -->
+        <div style="display:flex;flex-direction:column;gap:28px">
+            <div class="card r" style="--d:.8s;display:flex;gap:28px;align-items:flex-start">
+                <div class="icon-chip white"><img src="assets/icon-hand.png" alt=""></div>
+                <div><div style="font-size:36px;font-weight:800">Buyers</div><div style="font-size:26px;line-height:1.35;color:var(--ink-2);margin-top:8px">won’t pay first, so they don’t buy.</div></div>
+            </div>
+            <div class="card r" style="--d:1s;display:flex;gap:28px;align-items:flex-start">
+                <div class="icon-chip white"><img src="assets/icon-rider.png" alt=""></div>
+                <div><div style="font-size:36px;font-weight:800">Honest sellers</div><div style="font-size:26px;line-height:1.35;color:var(--ink-2);margin-top:8px">accept pay-on-delivery and pay for rider trips to fake orders.</div></div>
+            </div>
+        </div>
+    </div>
+    <div class="src">Source: Cyber Security Authority, Jan–Oct 2025 (266 reported cases), via MyJoyOnline. Chat is illustrative.</div>
+</section>
+
+<!-- =========================================================
+     04 · SOLUTION
+     ========================================================= -->
+<section class="slide" data-title="Solution">
+    <div class="hdr"><span class="sec">SOLUTION</span><span>04 / 20</span></div>
+    <h2 class="t r">Buyers pay upfront. <em>Nobody trusts a stranger.</em></h2>
+    <div class="body" style="display:grid;grid-template-columns:repeat(3,1fr);gap:40px;bottom:150px">
+        <div class="card r" style="--d:.2s;position:relative">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start"><div class="icon-chip"><img src="assets/icon-phone.png" alt=""></div><div class="big" style="font-size:72px;color:var(--line)">01</div></div>
+            <div style="font-size:56px;font-weight:800;margin-top:40px;letter-spacing:-.02em">Pay</div>
+            <p style="font-size:28px;line-height:1.4;color:var(--ink-2);margin-top:14px">The buyer pays by MoMo, or by USSD with no data.</p>
+        </div>
+        <div class="card r" style="--d:.45s;background:var(--blue);color:#fff">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start"><div class="icon-chip" style="background:rgba(255,255,255,.14)"><img src="assets/icon-lock-hold.png" alt=""></div><div class="big" style="font-size:72px;color:rgba(255,255,255,.3)">02</div></div>
+            <div style="font-size:56px;font-weight:800;margin-top:40px;letter-spacing:-.02em">Hold</div>
+            <p style="font-size:28px;line-height:1.4;margin-top:14px;opacity:.92">The money waits in a regulated settlement account with Moolre, our Bank of Ghana–licensed partner. <b>eBnS never touches it.</b></p>
+        </div>
+        <div class="card r" style="--d:.7s">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start"><div class="icon-chip ink"><img src="assets/icon-double-check.png" alt=""></div><div class="big" style="font-size:72px;color:var(--line)">03</div></div>
+            <div style="font-size:56px;font-weight:800;margin-top:40px;letter-spacing:-.02em">Release</div>
+            <p style="font-size:28px;line-height:1.4;color:var(--ink-2);margin-top:14px">Rider and buyer both confirm delivery. The seller gets <b style="color:var(--ink)">95% within 24 hours.</b></p>
+        </div>
+    </div>
+    <div class="src">Funds stay in Moolre’s settlement account and are released under our agreement, in line with Bank of Ghana Notice BG/GOV/SEC/2026/43.</div>
+</section>
+
+<!-- =========================================================
+     05 · WHY NOW
+     ========================================================= -->
+<section class="slide" data-title="Why now">
+    <div class="hdr"><span class="sec">WHY NOW</span><span>05 / 20</span></div>
+    <h2 class="t r">Three things <em>just came together.</em></h2>
+    <div class="body" style="display:grid;grid-template-columns:repeat(3,1fr);gap:0;top:360px">
+        <div class="r" style="--d:.2s;padding:0 56px 0 0;border-right:2px solid var(--line)">
+            <div class="big blue" style="font-size:170px">24.2M</div>
+            <p style="font-size:32px;line-height:1.4;margin-top:36px;font-weight:500">active mobile money users in Ghana. <b>Everyone can already pay.</b></p>
+            <div class="label" style="margin-top:36px;font-size:18px">Bank of Ghana, Apr 2025</div>
+        </div>
+        <div class="r" style="--d:.45s;padding:0 56px;border-right:2px solid var(--line)">
+            <div class="big" style="font-size:170px;color:var(--red)">266</div>
+            <p style="font-size:32px;line-height:1.4;margin-top:36px;font-weight:500">online shopping scam cases reported in 2025. <b>Buyers now want protection.</b></p>
+            <div class="label" style="margin-top:36px;font-size:18px">Cyber Security Authority</div>
+        </div>
+        <div class="r" style="--d:.7s;padding:0 0 0 56px">
+            <div class="big" style="font-size:170px">API</div>
+            <p style="font-size:32px;line-height:1.4;margin-top:36px;font-weight:500">Licensed payment partners now offer escrow to small teams. <b>It used to take a bank.</b></p>
+            <div class="label" style="margin-top:36px;font-size:18px">Moolre</div>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     06 · MARKET
+     ========================================================= -->
+<section class="slide" data-title="Market">
+    <div class="hdr"><span class="sec">MARKET</span><span>06 / 20</span></div>
+    <h2 class="t r">A <em>GHS 384M</em> market, already shopping on social media.</h2>
+    <div class="body" style="display:grid;grid-template-columns:620px 1fr;gap:110px;align-items:center;top:300px">
+        <svg viewBox="0 0 640 640" width="620" height="620" class="r-scale" style="--d:.2s" aria-label="TAM, SAM, SOM nested circles">
+            <circle cx="320" cy="320" r="310" fill="var(--blue-soft)"/>
+            <circle cx="320" cy="455" r="175" fill="var(--blue-mist)"/>
+            <circle cx="320" cy="572" r="58" fill="var(--blue)"/>
+            <text x="320" y="110" text-anchor="middle" font-family="Manrope, sans-serif" font-weight="800" font-size="34" fill="var(--blue)" letter-spacing="4">TAM</text>
+            <text x="320" y="360" text-anchor="middle" font-family="Manrope, sans-serif" font-weight="800" font-size="34" fill="var(--ink)" letter-spacing="4">SAM</text>
+            <text x="320" y="582" text-anchor="middle" font-family="Manrope, sans-serif" font-weight="800" font-size="26" fill="#fff" letter-spacing="3">SOM</text>
+        </svg>
+        <div style="display:flex;flex-direction:column;gap:0">
+            <div class="r" style="--d:.4s;display:grid;grid-template-columns:430px 1fr;align-items:center;padding:24px 0;border-bottom:2px solid var(--line)">
+                <div><div class="big" style="font-size:76px;color:var(--blue-mist)">GHS 1.92B</div><div class="label" style="margin-top:12px">TAM · a year</div></div>
+                <p style="font-size:30px;line-height:1.4;font-weight:500">~1 million online shoppers aged 18–40 in Greater Accra</p>
+            </div>
+            <div class="r" style="--d:.6s;display:grid;grid-template-columns:430px 1fr;align-items:center;padding:24px 0;border-bottom:2px solid var(--line)">
+                <div><div class="big blue" style="font-size:76px">GHS 384M</div><div class="label" style="margin-top:12px">SAM · a year</div></div>
+                <p style="font-size:30px;line-height:1.4;font-weight:500">~200,000 of them buy fashion and beauty from social-media sellers</p>
+            </div>
+            <div class="r" style="--d:.8s;display:grid;grid-template-columns:430px 1fr;align-items:center;padding:24px 0">
+                <div><div class="big" style="font-size:76px">GHS 802K</div><div class="label" style="margin-top:12px">SOM · Year 1 target</div></div>
+                <p style="font-size:30px;line-height:1.4;font-weight:500">about 0.2% of that segment</p>
+            </div>
+        </div>
+    </div>
+    <div class="src">Our estimates from Greater Accra’s population (2021 Census) and online-shopping share.</div>
+</section>
+
+<!-- =========================================================
+     07 · PRODUCT: THREE SCREENS
+     ========================================================= -->
+<section class="slide" data-title="Product">
+    <div class="hdr"><span class="sec">PRODUCT</span><span>07 / 20</span></div>
+    <h2 class="t r">Shop. <em>Pay safely.</em> Get paid.</h2>
+    <div style="position:absolute;left:120px;right:120px;top:270px;display:grid;grid-template-columns:repeat(3,1fr);justify-items:center">
+        <!-- Screen 1: shop -->
+        <div class="r" style="--d:.2s">
+            <div class="label" style="margin-bottom:22px;color:var(--ink)"><span class="blue">1</span>&nbsp; The seller’s shop</div>
+            <!-- Real screenshot from ebnsglobal.com (top of the product list) -->
+            <div class="phone" style="height:700px"><div class="scr" style="padding:0;background:#13285F">
+                <img src="assets/site-products.png" alt="eBnS shop on mobile: a seller's product list with prices and Add to cart" style="display:block;width:100%;height:100%;max-height:none;object-fit:cover;object-position:top">
+            </div></div>
+        </div>
+        <!-- Screen 2: checkout -->
+        <div class="r" style="--d:.45s">
+            <div class="label" style="margin-bottom:22px;color:var(--ink)"><span class="blue">2</span>&nbsp; Protected checkout</div>
+            <div class="phone" style="height:700px"><div class="scr">
+                <h4>Checkout</h4>
+                <div style="display:flex;gap:16px;align-items:center;padding-bottom:18px;border-bottom:2px solid var(--line)">
+                    <div style="width:76px;height:76px;border-radius:14px;background:#C2410C;display:grid;place-items:center"><img src="assets/product-dress.png" alt="" style="width:44px"></div>
+                    <div><div style="font-weight:800">Kente midi dress</div><div style="color:var(--muted);font-size:18px">Ama’s Closet · Size M</div></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-weight:800;margin:18px 0"><span>Total</span><span>GHS 160.00</span></div>
+                <div style="background:var(--green-soft);border-radius:18px;padding:18px;display:flex;gap:14px;margin-bottom:24px">
+                    <img src="assets/icon-lock-escrow.png" alt="" style="width:36px;height:36px;flex:none">
+                    <div><div style="font-weight:800;color:var(--green-deep)">Protected by eBnS escrow</div><div style="font-size:18px;color:var(--green-deep);line-height:1.35;margin-top:4px">The seller is paid only after you confirm delivery.</div></div>
+                </div>
+                <div class="btn pri">Pay GHS 160 with MoMo</div>
+                <div class="btn sec">No data? Dial USSD</div>
+            </div></div>
+        </div>
+        <!-- Screen 3: confirmed -->
+        <div class="r" style="--d:.7s">
+            <div class="label" style="margin-bottom:22px;color:var(--ink)"><span class="blue">3</span>&nbsp; Confirmed and paid</div>
+            <div class="phone" style="height:700px"><div class="scr">
+                <h4>Order #2418</h4>
+                <div style="display:flex;flex-direction:column;gap:22px;margin-top:10px;font-weight:700">
+                    <div style="display:flex;gap:14px;align-items:center"><img src="assets/icon-check.png" alt="" style="width:34px">Paid · held in escrow</div>
+                    <div style="display:flex;gap:14px;align-items:center"><img src="assets/icon-check.png" alt="" style="width:34px">Picked up by rider</div>
+                    <div style="display:flex;gap:14px;align-items:center"><img src="assets/icon-check.png" alt="" style="width:34px">Rider confirmed delivery</div>
+                    <div style="display:flex;gap:14px;align-items:center"><img src="assets/icon-check.png" alt="" style="width:34px">Buyer confirmed</div>
+                </div>
+                <div style="position:absolute;left:28px;right:28px;bottom:28px;background:var(--blue);color:#fff;border-radius:20px;padding:24px">
+                    <div style="font-size:28px;font-weight:800;line-height:1.2">GHS 152 sent to Ama’s MoMo</div>
+                    <div style="font-size:18px;opacity:.85;margin-top:8px">Paid out within 24 hours</div>
+                </div>
+            </div></div>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     08 · PRODUCT: CHECKOUT
+     ========================================================= -->
+<section class="slide" data-title="Checkout">
+    <div class="split-bottom" style="top:0;left:auto;width:760px;background:var(--blue-soft)"></div>
+    <div class="hdr"><span class="sec">PRODUCT</span><span>08 / 20</span></div>
+    <h2 class="t r" style="width:960px">Checkout turns a nervous follower <em>into a buyer.</em></h2>
+    <div class="r-scale" style="position:absolute;right:290px;top:210px;--d:.3s">
+        <div class="phone" style="height:740px"><div class="scr">
+            <h4>Checkout</h4>
+            <div style="display:flex;gap:16px;align-items:center;padding-bottom:18px;border-bottom:2px solid var(--line)">
+                <div style="width:76px;height:76px;border-radius:14px;background:#C2410C;display:grid;place-items:center"><img src="assets/product-dress.png" alt="" style="width:44px"></div>
+                <div><div style="font-weight:800">Kente midi dress</div><div style="color:var(--muted);font-size:18px">Ama’s Closet · Size M</div></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-weight:800;margin:18px 0"><span>Total</span><span>GHS 160.00</span></div>
+            <div style="background:var(--green-soft);border-radius:18px;padding:18px;display:flex;gap:14px;margin-bottom:24px;outline:4px solid var(--blue);outline-offset:6px">
+                <img src="assets/icon-lock-escrow.png" alt="" style="width:36px;height:36px;flex:none">
+                <div><div style="font-weight:800;color:var(--green-deep)">Protected by eBnS escrow</div><div style="font-size:18px;color:var(--green-deep);line-height:1.35;margin-top:4px">The seller is paid only after you confirm delivery.</div></div>
+            </div>
+            <div class="btn pri">Pay GHS 160 with MoMo</div>
+            <div class="btn sec">No data? Dial USSD</div>
+        </div></div>
+    </div>
+    <div style="position:absolute;left:120px;top:420px;width:900px;display:flex;flex-direction:column;gap:44px">
+        <div class="r" style="--d:.5s;display:flex;gap:36px"><div class="big blue" style="font-size:72px;width:60px">1</div><div><div style="font-size:42px;font-weight:800">Escrow, up front</div><p style="font-size:30px;color:var(--ink-2);margin-top:8px;line-height:1.35">She sees her money is protected before she pays.</p></div></div>
+        <div class="r" style="--d:.7s;display:flex;gap:36px"><div class="big blue" style="font-size:72px;width:60px">2</div><div><div style="font-size:42px;font-weight:800">MoMo in two taps</div><p style="font-size:30px;color:var(--ink-2);margin-top:8px;line-height:1.35">No new app. No card. The wallet she already uses.</p></div></div>
+        <div class="r" style="--d:.9s;display:flex;gap:36px"><div class="big blue" style="font-size:72px;width:60px">3</div><div><div style="font-size:42px;font-weight:800">No data? USSD</div><p style="font-size:30px;color:var(--ink-2);margin-top:8px;line-height:1.35">Works on any phone, even without internet.</p></div></div>
+    </div>
+</section>
+
+<!-- =========================================================
+     09 · ONE MORE THING: USSD
+     ========================================================= -->
+<section class="slide on-blue" data-title="USSD" style="background:var(--blue);color:#fff">
+    <div class="edge" style="top:0;height:1080px"></div>
+    <div class="hdr"><span class="sec">PRODUCT</span><span>09 / 20</span></div>
+    <div class="r" style="position:absolute;left:180px;top:250px;font-size:44px;font-weight:600;opacity:.85;--d:.2s">And one more thing.</div>
+    <h2 class="r" style="position:absolute;left:180px;top:330px;width:1000px;font-size:128px;font-weight:800;line-height:1;letter-spacing:-.045em;--d:.8s">It works <span style="color:var(--ink)">without internet.</span></h2>
+    <p class="r" style="position:absolute;left:180px;top:660px;width:880px;font-size:36px;line-height:1.4;font-weight:500;--d:1.2s">USSD checkout means anyone with a basic phone, and no mobile data, can buy safely.</p>
+    <!-- Feature phone -->
+    <div class="r-scale" style="position:absolute;right:220px;top:150px;width:420px;height:800px;background:var(--ink);border-radius:60px 60px 90px 90px;padding:40px 36px;box-shadow:0 50px 100px -30px rgba(0,0,0,.5);--d:.5s">
+        <div style="background:#C9E4D0;border-radius:14px;height:300px;padding:26px;font-family:var(--mono);color:#13241A;font-size:24px;line-height:1.5;font-weight:500;white-space:pre-line">eBnS Pay
+Pay GHS 160 to
+Ama’s Closet?
+<b>1. Confirm</b>
+2. Cancel</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:34px;font-weight:800;font-size:28px;color:#fff;text-align:center">
+            <div class="key">1</div><div class="key">2</div><div class="key">3</div>
+            <div class="key">4</div><div class="key">5</div><div class="key">6</div>
+            <div class="key">7</div><div class="key">8</div><div class="key">9</div>
+            <div class="key">*</div><div class="key">0</div><div class="key">#</div>
+        </div>
+    </div>
+    <style>.key{background:rgba(255,255,255,.1);border-radius:22px;padding:14px 0}.key:first-child{background:var(--blue)}</style>
+</section>
+
+<!-- =========================================================
+     10 · TRUST & SAFETY
+     ========================================================= -->
+<section class="slide" data-title="Trust & safety">
+    <div class="hdr"><span class="sec">TRUST &amp; SAFETY</span><span>10 / 20</span></div>
+    <h2 class="t r">Easy for sellers to join. <em>Hard for scammers to fake.</em></h2>
+    <div class="body" style="display:grid;grid-template-columns:1fr 1fr;gap:48px;top:320px;bottom:90px">
+        <div class="card r" style="--d:.2s;padding:52px">
+            <div class="label">For sellers: low friction</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:52px 40px;margin-top:48px">
+                <div><div class="big blue" style="font-size:84px">Free</div><p style="font-size:28px;margin-top:12px;color:var(--ink-2)">to join, no monthly fees</p></div>
+                <div><div class="big blue" style="font-size:84px">Minutes</div><p style="font-size:28px;margin-top:12px;color:var(--ink-2)">to set up a shop</p></div>
+                <div><div class="big blue" style="font-size:84px">Any seller</div><p style="font-size:28px;margin-top:12px;color:var(--ink-2)">in Accra can apply</p></div>
+                <div><div class="big blue" style="font-size:84px">24 hrs</div><p style="font-size:28px;margin-top:12px;color:var(--ink-2)">to get paid after delivery</p></div>
+            </div>
+        </div>
+        <div class="card r" style="--d:.45s;padding:52px;background:var(--ink);color:#fff">
+            <div class="label" style="color:var(--blue-mist)">For buyers: serious verification</div>
+            <div style="display:flex;flex-direction:column;gap:22px;margin-top:40px;font-size:32px;font-weight:700">
+                <div style="display:flex;gap:26px;align-items:center"><span class="icon-chip white" style="width:76px;height:76px;border-radius:20px"><img src="assets/icon-ghana-card.png" alt="" style="width:44px;height:44px"></span>Ghana Card identity check</div>
+                <div style="display:flex;gap:26px;align-items:center"><span class="icon-chip white" style="width:76px;height:76px;border-radius:20px"><img src="assets/icon-phone.png" alt="" style="width:44px;height:44px"></span>MoMo name must match the ID</div>
+                <div style="display:flex;gap:26px;align-items:center"><span class="icon-chip white" style="width:76px;height:76px;border-radius:20px"><img src="assets/icon-samples.png" alt="" style="width:44px;height:44px"></span>Sample products checked</div>
+                <div style="display:flex;gap:26px;align-items:center"><span class="icon-chip white" style="width:76px;height:76px;border-radius:20px"><img src="assets/icon-lock.png" alt="" style="width:44px;height:44px"></span>Every payment in escrow</div>
+                <div style="display:flex;gap:26px;align-items:center"><span class="icon-chip white" style="width:76px;height:76px;border-radius:20px"><img src="assets/icon-disputes.png" alt="" style="width:44px;height:44px"></span>Disputes settled in 48 hours</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     11 · COMPETITION
+     ========================================================= -->
+<section class="slide" data-title="Competition">
+    <div class="hdr"><span class="sec">COMPETITION</span><span>11 / 20</span></div>
+    <h2 class="t r">Only eBnS protects buyers <em>and</em> serves small sellers.</h2>
+    <!-- 2×2 positioning map -->
+    <div class="r-scale" style="position:absolute;left:180px;top:320px;width:760px;height:620px;--d:.2s">
+        <div style="position:absolute;inset:0;border-left:3px solid var(--ink);border-bottom:3px solid var(--ink)"></div>
+        <div style="position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed var(--line)"></div>
+        <div style="position:absolute;top:50%;left:0;right:0;border-top:2px dashed var(--line)"></div>
+        <div style="position:absolute;right:0;top:0;width:50%;height:50%;background:var(--blue-soft)"></div>
+        <div class="label" style="position:absolute;right:0;bottom:-48px;font-size:18px;color:var(--ink)">Built for small sellers →</div>
+        <div class="label" style="position:absolute;left:-46px;top:0;font-size:18px;color:var(--ink);writing-mode:vertical-rl;transform:rotate(180deg)">Buyer protected ↑</div>
+        <div class="dot" style="left:150px;top:120px">Jumia</div>
+        <div class="dot" style="left:390px;top:480px">Instagram &amp; WhatsApp</div>
+        <div class="dot" style="left:130px;top:430px">Jiji &amp; classifieds</div>
+        <div class="dot me" style="left:500px;top:110px">eBnS</div>
+    </div>
+    <style>
+        .dot{position:absolute;display:flex;align-items:center;gap:14px;font-size:26px;font-weight:700;white-space:nowrap}
+        .dot::before{content:"";width:26px;height:26px;border-radius:50%;background:var(--muted)}
+        .dot.me{font-size:44px;font-weight:800;color:var(--blue)}
+        .dot.me::before{width:48px;height:48px;background:var(--blue);box-shadow:0 0 0 12px rgba(5,88,253,.18)}
+    </style>
+    <div style="position:absolute;left:1080px;right:120px;top:340px;display:flex;flex-direction:column">
+        <div class="r" style="--d:.4s;padding:28px 0;border-bottom:2px solid var(--line)"><div style="font-size:36px;font-weight:800">Instagram &amp; WhatsApp</div><p style="font-size:28px;color:var(--ink-2);margin-top:8px">Huge reach. No protection.</p></div>
+        <div class="r" style="--d:.55s;padding:28px 0;border-bottom:2px solid var(--line)"><div style="font-size:36px;font-weight:800">Jumia</div><p style="font-size:28px;color:var(--ink-2);margin-top:8px">Protected checkout, built for big brands.</p></div>
+        <div class="r" style="--d:.7s;padding:28px 0"><div style="font-size:36px;font-weight:800">Jiji &amp; classifieds</div><p style="font-size:28px;color:var(--ink-2);margin-top:8px">Buyer and seller meet to pay.</p></div>
+        <div class="r" style="--d:.9s;margin-top:20px;background:var(--blue);color:#fff;border-radius:24px;padding:30px 36px;font-size:30px;font-weight:700;line-height:1.35">Sellers keep their followers. They just share an eBnS link.</div>
+    </div>
+</section>
+
+<!-- =========================================================
+     12 · BUSINESS MODEL
+     ========================================================= -->
+<section class="slide" data-title="Business model">
+    <div class="hdr"><span class="sec">BUSINESS MODEL</span><span>12 / 20</span></div>
+    <h2 class="t r">Free for sellers. <em>We earn 5% when a sale is delivered.</em></h2>
+    <div class="body" style="top:340px">
+        <div class="label r" style="--d:.2s">Where a GHS 160 order goes</div>
+        <div style="display:flex;height:140px;margin-top:24px;border-radius:24px;overflow:hidden">
+            <div class="grow-x" style="flex:95;background:var(--blue);color:#fff;display:flex;align-items:center;padding:0 40px;font-size:38px;font-weight:800">Seller keeps GHS 152 &nbsp;·&nbsp; 95%</div>
+            <div style="flex:5;background:var(--ink)"></div>
+        </div>
+        <div class="r" style="--d:1s;text-align:right;font-size:26px;font-weight:800;margin-top:14px">eBnS &nbsp;GHS 8 · 5% <span style="display:inline-block;width:20px;height:20px;background:var(--ink);vertical-align:-2px;margin-left:8px"></span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1.4fr;gap:32px;margin-top:56px;align-items:stretch">
+            <div class="card r" style="--d:.5s"><div class="big" style="font-size:60px;white-space:nowrap">GHS 8.00</div><p style="font-size:26px;color:var(--ink-2);margin-top:16px">commission per order</p></div>
+            <div class="card r" style="--d:.65s"><div class="big" style="font-size:60px;color:var(--red)">−1.60</div><p style="font-size:26px;color:var(--ink-2);margin-top:16px">payment charges (~1%)</p></div>
+            <div class="card r" style="--d:.8s;background:var(--blue-soft)"><div class="big blue" style="font-size:60px;white-space:nowrap">GHS 6.40</div><p style="font-size:26px;color:var(--ink-2);margin-top:16px">kept per order · 80% margin</p></div>
+            <div class="card r" style="--d:1s;background:var(--ink);color:#fff"><div class="label" style="color:var(--blue-mist)">Break-even</div><div class="big" style="font-size:60px;margin-top:14px">18 orders / day</div><p style="font-size:26px;opacity:.8;margin-top:14px">547 a month, reached in Month 9.</p></div>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     13 · GO-TO-MARKET FLYWHEEL
+     ========================================================= -->
+<section class="slide" data-title="Go-to-market">
+    <div class="hdr"><span class="sec">GO-TO-MARKET</span><span>13 / 20</span></div>
+    <h2 class="t r">Every seller we sign <em>brings their own buyers.</em></h2>
+    <div class="r-scale" style="position:absolute;left:120px;top:300px;width:1000px;height:700px;--d:.2s">
+        <svg viewBox="0 0 1000 700" width="1000" height="700" style="position:absolute;inset:0">
+            <defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--blue)"/></marker></defs>
+            <circle cx="500" cy="350" r="270" fill="none" stroke="var(--blue-mist)" stroke-width="4" stroke-dasharray="4 14" stroke-linecap="round"/>
+            <path d="M690 160 A270 270 0 0 1 760 250" fill="none" stroke="var(--blue)" stroke-width="6" marker-end="url(#ar)"/>
+            <path d="M760 450 A270 270 0 0 1 690 540" fill="none" stroke="var(--blue)" stroke-width="6" marker-end="url(#ar)"/>
+            <path d="M310 540 A270 270 0 0 1 240 450" fill="none" stroke="var(--blue)" stroke-width="6" marker-end="url(#ar)"/>
+            <path d="M240 250 A270 270 0 0 1 310 160" fill="none" stroke="var(--blue)" stroke-width="6" marker-end="url(#ar)"/>
+        </svg>
+        <div style="position:absolute;left:500px;top:350px;transform:translate(-50%,-50%);width:290px;height:290px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;text-align:center">
+            <div><div class="big" style="font-size:66px">20 → 80</div><div style="font-size:28px;font-weight:600;margin-top:6px">sellers</div></div></div>
+        <div class="fw" style="left:500px;top:40px"><b>1</b>Sign verified sellers on Instagram, Snapchat, WhatsApp</div>
+        <div class="fw" style="left:860px;top:350px"><b>2</b>They share their eBnS link with followers</div>
+        <div class="fw" style="left:500px;top:660px"><b>3</b>Followers buy safely, sellers get paid</div>
+        <div class="fw" style="left:140px;top:350px"><b>4</b>Other sellers see it working, and join</div>
+    </div>
+    <style>
+        .fw{position:absolute;transform:translate(-50%,-50%);width:290px;background:#fff;border:2px solid var(--line);border-radius:20px;padding:20px 22px;font-size:23px;font-weight:600;line-height:1.3;box-shadow:0 16px 30px -18px rgba(14,23,44,.3)}
+        .fw b{display:block;color:var(--blue);font-size:30px;font-weight:800;margin-bottom:4px}
+    </style>
+    <div class="card r" style="position:absolute;right:120px;top:330px;width:620px;--d:.6s;background:var(--ink);color:#fff;padding:48px">
+        <div class="label" style="color:var(--blue-mist)">To start the wheel</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:44px 36px;margin-top:40px">
+            <div><div class="big" style="font-size:80px">20</div><p style="font-size:24px;opacity:.85;margin-top:10px;line-height:1.35">verified sellers signed before launch</p></div>
+            <div><div class="big" style="font-size:80px">50</div><p style="font-size:24px;opacity:.85;margin-top:10px;line-height:1.35">order closed pilot</p></div>
+            <div><div class="big" style="font-size:80px">5</div><p style="font-size:24px;opacity:.85;margin-top:10px;line-height:1.35">micro-influencers + campus ambassadors</p></div>
+            <div><div class="big" style="font-size:80px;color:var(--blue-mist)">100%</div><p style="font-size:24px;opacity:.85;margin-top:10px;line-height:1.35">of sellers get free training</p></div>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     14 · IMPACT
+     ========================================================= -->
+<section class="slide" data-title="Impact">
+    <div class="hdr"><span class="sec">IMPACT · YEAR 1</span><span>14 / 20</span></div>
+    <h2 class="t r">Young Ghanaians building <em>businesses they own.</em></h2>
+    <div style="position:absolute;left:120px;right:120px;top:340px;display:grid;grid-template-columns:repeat(3,1fr);gap:0">
+        <div class="r" style="--d:.2s;padding-right:48px;border-right:2px solid var(--line)"><div class="big blue" style="font-size:150px">80</div><p style="font-size:30px;margin-top:20px;font-weight:500;line-height:1.35">young sellers running real businesses</p></div>
+        <div class="r" style="--d:.4s;padding:0 48px;border-right:2px solid var(--line)"><div class="big blue" style="font-size:150px">60%+</div><p style="font-size:30px;margin-top:20px;font-weight:500;line-height:1.35">of them women</p></div>
+        <div class="r" style="--d:.6s;padding-left:48px"><div class="big blue" style="font-size:150px">4</div><p style="font-size:30px;margin-top:20px;font-weight:500;line-height:1.35">paid delivery-rider jobs</p></div>
+    </div>
+    <div class="split-bottom panel-rise" style="height:330px"></div>
+    <div class="edge" style="top:750px;height:330px"></div>
+    <div class="r" style="position:absolute;left:120px;bottom:90px;color:#fff;display:flex;align-items:flex-end;gap:48px;--d:.9s">
+        <div class="big" style="font-size:150px">GHS 760K</div>
+        <p style="font-size:34px;font-weight:600;line-height:1.3;padding-bottom:14px;width:430px">paid straight to young sellers’ MoMo wallets</p>
+    </div>
+    <div class="r" style="position:absolute;right:120px;bottom:104px;width:340px;color:#fff;font-size:26px;line-height:1.4;opacity:.9;text-align:right;--d:1.1s">60+ sellers trained free, with support in Twi and Ga</div>
+</section>
+
+<!-- =========================================================
+     15 · TEAM & TRACTION
+     ========================================================= -->
+<section class="slide" data-title="Team & traction">
+    <div class="hdr"><span class="sec">TEAM &amp; TRACTION</span><span>15 / 20</span></div>
+    <h2 class="t r">We didn’t just plan it. <em>We built it.</em></h2>
+    <!-- Founders (left column) -->
+    <div style="position:absolute;left:120px;top:310px;width:560px;display:flex;flex-direction:column;gap:20px">
+        <div class="card r founder" style="--d:.2s"><div class="av">JA</div><div><div class="role">CEO</div><div class="nm">Jessica Asamoah</div><div class="ds">Strategy, finance, partnerships</div></div></div>
+        <div class="card r founder" style="--d:.35s"><div class="av">NA</div><div><div class="role">COO</div><div class="nm">Nii Adjei-Boye</div><div class="ds">Sellers, riders, payments</div></div></div>
+        <div class="card r founder" style="--d:.5s"><div class="av">DS</div><div><div class="role">CTO</div><div class="nm">Derrick Sarpong</div><div class="ds">Platform, design, security</div></div></div>
+        <p class="r" style="--d:.65s;font-size:24px;line-height:1.45;color:var(--ink-2);margin-top:10px">Built in-house by the three of us. <b style="color:var(--ink)">No outsourcing, so the grant goes into growth.</b></p>
+    </div>
+    <style>
+        .founder{display:flex;align-items:center;gap:28px;padding:22px 30px}
+        .founder .av{width:88px;height:88px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:30px;font-weight:800;flex:none}
+        .founder .role{font-size:17px;font-weight:800;letter-spacing:.2em;color:var(--blue)}
+        .founder .nm{font-size:32px;font-weight:800;margin-top:2px}
+        .founder .ds{font-size:22px;color:var(--ink-2);margin-top:2px}
+        /* Real screenshots of the live site */
+        .browser{position:absolute;left:0;top:0;width:800px;border-radius:18px;overflow:hidden;background:#fff;border:2px solid var(--line);box-shadow:0 40px 80px -40px rgba(14,23,44,.45)}
+        .browser .bar{height:44px;background:var(--paper-2);display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:2px solid var(--line)}
+        .browser .bar i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+        .browser .url{margin-left:14px;flex:1;height:28px;border-radius:8px;background:#fff;display:flex;align-items:center;gap:10px;padding:0 12px;font-size:17px;font-weight:700;color:var(--ink-2)}
+        .browser .live{background:var(--green);color:#fff;font-size:13px;font-weight:800;letter-spacing:.14em;padding:3px 8px;border-radius:6px}
+        .browser img{display:block;width:100%}
+        .site-phone{position:absolute;width:212px;padding:8px;border-radius:34px;background:var(--ink);box-shadow:0 30px 60px -24px rgba(14,23,44,.55)}
+        .site-phone img{display:block;width:196px;border-radius:26px}
+        .live-list{position:absolute;left:0;top:506px;width:520px;display:flex;flex-direction:column;gap:12px;font-size:23px;font-weight:700}
+        .live-list div{display:flex;gap:14px;align-items:center}
+        .live-list img{width:32px;height:32px}
+    </style>
+    <!-- Live site (right area) -->
+    <div style="position:absolute;left:760px;top:290px;width:1040px;height:700px">
+        <div class="browser r" style="--d:.3s">
+            <div class="bar"><i></i><i></i><i></i><div class="url"><span class="live">LIVE</span>ebnsglobal.com</div></div>
+            <img src="assets/site-home.webp" alt="eBnS Global homepage: Ghana's golden marketplace">
+        </div>
+        <div class="site-phone r" style="left:620px;top:190px;--d:.6s"><img src="assets/site-product-detail.png" alt="eBnS product page with buyer protection"></div>
+        <div class="site-phone r" style="left:800px;top:140px;--d:.8s"><img src="assets/site-cart.png" alt="eBnS cart and order summary"></div>
+        <div class="live-list r" style="--d:1s">
+            <div><img src="assets/icon-live.png" alt="">Seller shops</div>
+            <div><img src="assets/icon-live.png" alt="">Checkout &amp; order tracking</div>
+            <div><img src="assets/icon-live.png" alt="">Terms &amp; Privacy Policy</div>
+            <div style="color:var(--blue)"><img src="assets/icon-clock.png" alt="">Escrow via Moolre (BoG-licensed): at launch</div>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     16 · FINANCIALS 1/3: P&L
+     ========================================================= -->
+<section class="slide" data-title="Financials 1">
+    <div class="hdr"><span class="sec">FINANCIALS · 1 OF 3</span><span>16 / 20</span></div>
+    <h2 class="t r">One year of building. <em>Then profit.</em></h2>
+    <table class="pl r" style="position:absolute;left:120px;top:300px;width:1140px;--d:.2s">
+        <thead><tr><th>GHS</th><th>Year 1</th><th>Year 2</th><th>Year 3</th></tr></thead>
+        <tbody>
+            <tr><td>Orders</td><td>5,010</td><td>18,000</td><td>36,000</td></tr>
+            <tr><td>GMV (value of goods sold)</td><td>801,600</td><td>2,880,000</td><td>5,760,000</td></tr>
+            <tr><td>Take rate</td><td>5%</td><td>5%</td><td>5%</td></tr>
+            <tr><td>Revenue (our 5%)</td><td>40,080</td><td>144,000</td><td>288,000</td></tr>
+            <tr><td>Gross profit (80%)</td><td>32,064</td><td>115,200</td><td>230,400</td></tr>
+            <tr><td>Operating costs</td><td>(57,500)</td><td>(72,000)</td><td>(144,000)</td></tr>
+            <tr class="tot"><td>Net profit (after 25% tax)</td><td class="neg">(25,436)</td><td>32,400</td><td>64,800</td></tr>
+        </tbody>
+    </table>
+    <style>
+        .pl{border-collapse:collapse;font-size:28px}
+        .pl th{text-align:right;font-size:20px;letter-spacing:.18em;color:var(--muted);font-weight:800;padding:0 0 16px;border-bottom:3px solid var(--ink)}
+        .pl th:first-child,.pl td:first-child{text-align:left}
+        .pl td{text-align:right;padding:17px 0;border-bottom:1px solid var(--line);font-weight:600;font-variant-numeric:tabular-nums}
+        .pl td:first-child{font-weight:500;color:var(--ink-2)}
+        .pl .tot td{border-bottom:0;border-top:3px solid var(--ink);font-weight:800;font-size:32px;color:var(--blue);padding-top:22px}
+        .pl .tot td:first-child{color:var(--ink)}
+        .pl .tot td.neg{color:var(--red)}
+    </style>
+    <div style="position:absolute;right:120px;top:300px;width:440px;display:flex;flex-direction:column;gap:24px">
+        <div class="card r" style="--d:.4s;background:var(--blue);color:#fff;padding:34px 40px"><div class="big" style="font-size:68px">Month 9</div><p style="font-size:24px;margin-top:10px;opacity:.9">monthly break-even</p></div>
+        <div class="card r" style="--d:.55s;padding:34px 40px"><div class="big blue" style="font-size:68px">80%</div><p style="font-size:24px;margin-top:10px;color:var(--ink-2)">gross margin on every order</p></div>
+        <div class="card r" style="--d:.7s;padding:34px 40px"><div class="big" style="font-size:68px">~GHS 20K</div><p style="font-size:24px;margin-top:10px;color:var(--ink-2)">lowest cash balance (Month 8)</p></div>
+    </div>
+    <div class="src">Year 1 costs include one-off set-up (GHS 12,246), launch marketing (6,500) and contingency (1,254), all funded by the grant. Year 3 includes the Kumasi launch. Our own projections.</div>
+</section>
+
+<!-- =========================================================
+     17 · FINANCIALS 2/3: MONTHLY BREAK-EVEN + UNIT ECONOMICS
+     Monthly orders are the quarterly plan (310/850/1,560/2,290)
+     split across months; gross profit = orders × GHS 6.40.
+     ========================================================= -->
+<section class="slide" data-title="Financials 2">
+    <div class="hdr"><span class="sec">FINANCIALS · 2 OF 3</span><span>17 / 20</span></div>
+    <h2 class="t r">Month 9: each month’s profit <em>covers its running costs.</em></h2>
+    <div class="r" style="position:absolute;left:120px;top:320px;width:1080px;height:640px;--d:.2s">
+        <svg viewBox="0 0 1080 640" width="1080" height="640" font-family="Manrope, sans-serif">
+            <!-- grid: GHS 0 / 2,000 / 4,000 / 6,000 -->
+            <g stroke="var(--line)" stroke-width="2"><line x1="110" x2="1060" y1="560" y2="560"/><line x1="110" x2="1060" y1="400" y2="400"/><line x1="110" x2="1060" y1="240" y2="240"/><line x1="110" x2="1060" y1="80" y2="80"/></g>
+            <g fill="var(--muted)" font-size="20" font-weight="700" text-anchor="end"><text x="94" y="567">0</text><text x="94" y="407">2,000</text><text x="94" y="247">4,000</text><text x="94" y="87">6,000</text></g>
+            <g fill="var(--muted)" font-size="20" font-weight="700" text-anchor="middle">
+                <text x="150" y="600">M1</text><text x="230" y="600">M2</text><text x="310" y="600">M3</text><text x="390" y="600">M4</text><text x="470" y="600">M5</text><text x="550" y="600">M6</text><text x="630" y="600">M7</text><text x="710" y="600">M8</text><text x="790" y="600" fill="var(--ink)" font-weight="800">M9</text><text x="870" y="600">M10</text><text x="950" y="600">M11</text><text x="1030" y="600">M12</text>
+            </g>
+            <!-- break-even marker -->
+            <rect x="760" y="60" width="300" height="500" fill="var(--blue-soft)" opacity=".7"/>
+            <line x1="790" x2="790" y1="60" y2="560" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 8"/>
+            <!-- running costs: ~GHS 2,000/month M1–3, GHS 3,500/month from M4 -->
+            <polyline class="draw" points="150,400 310,400 350,400 350,280 1030,280" fill="none" stroke="var(--red)" stroke-width="7" stroke-linejoin="round"/>
+            <!-- gross profit from orders -->
+            <polyline class="draw" points="150,529 230,509 310,483 390,442 470,417 550,386 630,335 710,294 790,253 870,212 950,171 1030,125" fill="none" stroke="var(--blue)" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+            <circle cx="790" cy="253" r="14" fill="var(--blue)" stroke="#fff" stroke-width="5"/>
+            <text x="806" y="44" font-size="22" font-weight="800" fill="var(--ink)">Break-even</text>
+            <g font-size="22" font-weight="800"><text x="1030" y="110" text-anchor="end" fill="var(--blue)">Gross profit</text><text x="1030" y="316" text-anchor="end" fill="var(--red)">Running costs</text></g>
+        </svg>
+    </div>
+    <div style="position:absolute;right:120px;top:320px;width:500px">
+        <div class="label r" style="--d:.4s">Per active seller (Month 12)</div>
+        <div style="display:flex;flex-direction:column;margin-top:14px">
+            <div class="r ue" style="--d:.5s"><div class="big">~10</div><p>orders a month (850 orders ÷ 80 sellers)</p></div>
+            <div class="r ue" style="--d:.6s"><div class="big blue">GHS 67</div><p>gross profit to eBnS a month</p></div>
+            <div class="r ue" style="--d:.7s"><div class="big">GHS 81</div><p>to acquire a seller (6,500 launch marketing ÷ 80)</p></div>
+            <div class="r ue" style="--d:.8s;border:0"><div class="big blue">~5 weeks</div><p>for a seller to pay back their cost</p></div>
+        </div>
+    </div>
+    <style>.ue{padding:20px 0;border-bottom:2px solid var(--line)}.ue .big{font-size:60px}.ue p{font-size:23px;color:var(--ink-2);margin-top:8px;line-height:1.35}</style>
+    <div class="src">Planning estimates. Orders grow 310 / 850 / 1,560 / 2,290 by quarter. Founders take no pay in Year 1. Monthly split of each quarter is illustrative.</div>
+</section>
+
+<!-- =========================================================
+     18 · FINANCIALS 3/3: ASSUMPTIONS + SENSITIVITY
+     ========================================================= -->
+<section class="slide" data-title="Financials 3">
+    <div class="hdr"><span class="sec">FINANCIALS · 3 OF 3</span><span>18 / 20</span></div>
+    <h2 class="t r">Our assumptions, and <em>what happens if we’re wrong.</em></h2>
+    <div class="card r" style="position:absolute;left:120px;top:320px;width:700px;height:640px;--d:.2s;padding:48px">
+        <div class="label">Key assumptions</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px 36px;margin-top:36px">
+            <div class="as"><div class="big">GHS 160</div><p>average order</p></div>
+            <div class="as"><div class="big">5%</div><p>commission, paid by the seller</p></div>
+            <div class="as"><div class="big">~1%</div><p>payment charges per order</p></div>
+            <div class="as"><div class="big">GHS 3,500</div><p>running costs a month (from Month 4)</p></div>
+            <div class="as"><div class="big">20 → 80</div><p>sellers, launch to Month 12</p></div>
+            <div class="as"><div class="big">GHS 0</div><p>founder salaries in Year 1</p></div>
+        </div>
+    </div>
+    <style>.as .big{font-size:54px;color:var(--blue)}.as p{font-size:22px;color:var(--ink-2);margin-top:8px;line-height:1.35}</style>
+    <div style="position:absolute;left:900px;right:120px;top:320px">
+        <table class="sc r" style="width:100%;--d:.4s">
+            <thead><tr><th></th><th>Break-even</th><th>Lowest cash</th></tr></thead>
+            <tbody>
+                <tr><td><b>Our plan</b><span>As modelled</span></td><td class="v blue">Month 9</td><td class="v">~GHS 20K</td></tr>
+                <tr><td><b>30% fewer orders</b><span>Every month</span></td><td class="v">Month 12</td><td class="v">~GHS 15K</td></tr>
+                <tr><td><b>Smaller orders</b><span>GHS 120 average</span></td><td class="v">Month 11</td><td class="v">~GHS 16K</td></tr>
+            </tbody>
+        </table>
+        <div class="r" style="--d:.7s;margin-top:36px;background:var(--ink);color:#fff;border-radius:24px;padding:34px 40px;font-size:32px;font-weight:700;line-height:1.35">
+            <span style="color:var(--blue-mist)">Cash stays positive in every case.</span> If sales lag, we cut adverts first.</div>
+    </div>
+    <style>
+        .sc{border-collapse:collapse}
+        .sc th{text-align:left;font-size:20px;letter-spacing:.18em;color:var(--muted);font-weight:800;text-transform:uppercase;padding-bottom:16px;border-bottom:3px solid var(--ink)}
+        .sc td{padding:26px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+        .sc td b{display:block;font-size:32px;font-weight:800}
+        .sc td span{display:block;font-size:22px;color:var(--muted);margin-top:4px}
+        .sc .v{font-size:40px;font-weight:800;letter-spacing:-.02em}
+    </style>
+</section>
+
+<!-- =========================================================
+     19 · THE ASK
+     ========================================================= -->
+<section class="slide" data-title="The ask">
+    <div class="hdr"><span class="sec">THE ASK</span><span>19 / 20</span></div>
+    <div class="r" style="position:absolute;left:120px;top:150px;font-size:44px;font-weight:600;color:var(--ink-2);--d:.1s">We’re asking for</div>
+    <div class="r big blue" style="position:absolute;left:112px;top:210px;font-size:200px;--d:.5s">GHS 50,000</div>
+    <!-- Use of funds: stacked bar sized to the budget -->
+    <div style="position:absolute;left:120px;right:120px;top:470px">
+        <div style="display:flex;height:76px;border-radius:18px;overflow:hidden" class="grow-x">
+            <div style="flex:27000;background:var(--blue)"></div><div style="flex:12246;background:var(--ink)"></div><div style="flex:6500;background:var(--blue-mist)"></div><div style="flex:3000;background:var(--green)"></div><div style="flex:1254;background:var(--muted)"></div>
+        </div>
+        <div class="r" style="--d:.9s;display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;margin-top:22px">
+            <div class="uf"><i style="background:var(--blue)"></i><span>Runway to break-even</span><b>GHS 27,000</b></div>
+            <div class="uf"><i style="background:var(--ink)"></i><span>Set-up &amp; registrations</span><b>GHS 12,246</b></div>
+            <div class="uf"><i style="background:var(--blue-mist)"></i><span>Launch marketing</span><b>GHS 6,500</b></div>
+            <div class="uf"><i style="background:var(--green)"></i><span>Refund reserve</span><b>GHS 3,000</b></div>
+            <div class="uf"><i style="background:var(--muted)"></i><span>Contingency</span><b>GHS 1,254</b></div>
+        </div>
+    </div>
+    <style>.uf{display:grid;grid-template-columns:20px auto;column-gap:12px;align-items:center}.uf i{width:20px;height:20px;border-radius:5px}.uf span{font-size:22px;color:var(--ink-2);font-weight:600}.uf b{grid-column:2;font-size:34px;font-weight:800;margin-top:2px}</style>
+    <!-- Milestones on the blue panel -->
+    <div class="split-bottom panel-rise" style="height:330px"></div>
+    <div class="edge" style="top:750px;height:330px"></div>
+    <div style="position:absolute;left:120px;right:120px;bottom:90px;display:grid;grid-template-columns:repeat(4,1fr);gap:48px;color:#fff">
+        <div class="r ms" style="--d:1s"><b>Week 2</b><p>Company and Data Protection Commission registration</p></div>
+        <div class="r ms" style="--d:1.15s"><b>Week 9</b><p>Launch: 20 verified sellers, escrow live</p></div>
+        <div class="r ms" style="--d:1.3s"><b>Month 9</b><p>Monthly break-even</p></div>
+        <div class="r ms" style="--d:1.45s"><b>Month 12</b><p>80 sellers · GHS 760K to young sellers</p></div>
+    </div>
+    <style>.ms{border-top:4px solid rgba(255,255,255,.5);padding-top:24px}.ms b{font-size:48px;font-weight:800;letter-spacing:-.02em}.ms p{font-size:25px;line-height:1.35;margin-top:10px;opacity:.92}</style>
+</section>
+
+<!-- =========================================================
+     20 · CLOSE
+     ========================================================= -->
+<section class="slide" data-title="Close">
+    <img src="assets/logo-dark.png" alt="eBnS" class="r" style="position:absolute;left:120px;top:96px;height:96px;--d:.1s">
+    <div class="hdr" style="top:130px;justify-content:flex-end"><span>20 / 20</span></div>
+    <div style="position:absolute;left:120px;top:270px;width:1680px;display:flex;flex-direction:column;gap:34px">
+        <div class="r" style="--d:.3s;align-self:flex-start;background:var(--paper-2);border-radius:40px;border-bottom-left-radius:10px;padding:30px 48px;font-size:64px;font-weight:800;color:var(--muted);text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:6px">Ei. What if you scam me?</div>
+        <div class="r" style="--d:.9s;align-self:flex-end;background:var(--green);color:#fff;border-radius:40px;border-bottom-right-radius:10px;padding:28px 44px;font-size:44px;font-weight:700;display:flex;gap:24px;align-items:center">
+            <img src="assets/icon-lock.png" alt="" style="width:56px;height:56px;filter:brightness(0) invert(1)">New order: GHS 160 paid into escrow. Deliver with confidence.</div>
+    </div>
+    <div class="split-bottom panel-rise" style="height:400px"></div>
+    <div class="edge" style="top:680px;height:400px"></div>
+    <h2 class="r" style="position:absolute;left:120px;top:722px;color:#fff;font-size:80px;font-weight:800;line-height:1.05;letter-spacing:-.035em;--d:1.4s">Get paid first.<br><span style="color:var(--ink)">Be trusted from your first sale.</span></h2>
+    <div class="r" style="position:absolute;left:120px;right:120px;bottom:90px;display:flex;justify-content:space-between;color:#fff;font-size:30px;font-weight:600;--d:1.7s">
+        <span>Jessica Asamoah · Nii Adjei-Boye · Derrick Sarpong</span><span>ebnsglobal.com · Accra, Ghana</span></div>
+</section>
+
+</main>
+</div>
+
+<!-- Viewer UI: progress bar and slide counter -->
+<div class="progress" id="progress"></div>
+<div class="counter" id="counter"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   Keys: ← → Space PageUp PageDown Home End
+         F = fullscreen
+   =========================================== */
+class SlidePresentation {
+    constructor() {
+        this.slides = [...document.querySelectorAll('.slide')];
+        this.stage = document.getElementById('deckStage');
+        this.notesPanel = document.createElement('div');
+        this.current = 0;
+        this.setupStageScale();
+        this.setupKeyboardNav();
+        this.setupTouchNav();
+        this.setupWheelNav();
+        const fromHash = parseInt(location.hash.slice(1), 10);
+        this.show(Number.isFinite(fromHash) ? fromHash - 1 : 0);
+    }
+
+    /* Scale the 1920×1080 stage uniformly to the window (letterboxed) */
+    setupStageScale() {
+        const scale = () => {
+            const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+            this.stage.style.transform = `translate(${(innerWidth - 1920 * k) / 2}px, ${(innerHeight - 1080 * k) / 2}px) scale(${k})`;
+        };
+        scale();
+        addEventListener('resize', scale);
+    }
+
+    setupKeyboardNav() {
+        document.addEventListener('keydown', (e) => {
+            if (e.target.isContentEditable) return;
+            const k = e.key;
+            if (['ArrowRight', 'ArrowDown', ' ', 'PageDown'].includes(k)) { e.preventDefault(); this.show(this.current + 1); }
+            else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(k)) { e.preventDefault(); this.show(this.current - 1); }
+            else if (k === 'Home') this.show(0);
+            else if (k === 'End') this.show(this.slides.length - 1);
+            else if (k === 'f' || k === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+        });
+    }
+
+    setupTouchNav() {
+        let x0 = null;
+        addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+        addEventListener('touchend', (e) => {
+            if (x0 === null) return;
+            const dx = e.changedTouches[0].clientX - x0;
+            if (Math.abs(dx) > 50) this.show(this.current + (dx < 0 ? 1 : -1));
+            x0 = null;
+        });
+    }
+
+    setupWheelNav() {
+        let lock = false;
+        addEventListener('wheel', (e) => {
+            if (lock || this.notesPanel.contains(e.target) || Math.abs(e.deltaY) < 30) return;
+            lock = true; setTimeout(() => (lock = false), 700);
+            this.show(this.current + (e.deltaY > 0 ? 1 : -1));
+        }, { passive: true });
+    }
+
+    show(i) {
+        this.current = Math.max(0, Math.min(i, this.slides.length - 1));
+        this.slides.forEach((s, n) => {
+            s.classList.toggle('active', n === this.current);
+            s.classList.toggle('visible', n === this.current);
+        });
+        document.getElementById('progress').style.width = ((this.current + 1) / this.slides.length * 100) + '%';
+        document.getElementById('counter').textContent = `${this.current + 1} / ${this.slides.length}`;
+        history.replaceState(null, '', '#' + (this.current + 1));
+    }
+
+    renderNotes() {
+        const s = this.slides[this.current];
+        const notes = s.querySelector('.notes');
+        this.notesPanel.innerHTML = `<div class="np-head"><span>SPEAKER NOTES · ${this.current + 1}. ${s.dataset.title.toUpperCase()}</span><span>N TO CLOSE</span></div>` + (notes ? notes.innerHTML : '');
+    }
+    toggleNotes() { this.notesPanel.classList.toggle('open'); }
+}
+
+/* ===========================================
+   INLINE EDITING
+   E (or hover the top-left corner) toggles edit mode.
+   Edits auto-save to this browser; Ctrl/Cmd+S downloads the edited file.
+   =========================================== */
+class InlineEditor {
+    constructor() {
+        this.isActive = false;
+        this.key = 'ebns-deck-edits-v1';
+        this.targets = [...document.querySelectorAll('.slide h1, .slide h2, .slide p, .slide .big, .slide .label, .slide .bub, .slide td, .slide th, .slide .nm, .slide .ds, .slide .fw, .slide .ms b')]
+            .filter(el => !el.closest('.notes'));
+        this.targets.forEach((el, i) => el.dataset.edit = i);
+        this.restore();
+        this.wire();
+    }
+    restore() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(this.key) || '{}');
+            Object.entries(saved).forEach(([i, html]) => { if (this.targets[i]) this.targets[i].innerHTML = html; });
+        } catch (_) {}
+    }
+    save() {
+        const out = {};
+        this.targets.forEach((el, i) => out[i] = el.innerHTML);
+        localStorage.setItem(this.key, JSON.stringify(out));
+    }
+    toggleEditMode() {
+        this.isActive = !this.isActive;
+        document.body.classList.toggle('editing', this.isActive);
+        document.getElementById('editToggle').classList.toggle('active', this.isActive);
+        this.targets.forEach(el => el.contentEditable = this.isActive ? 'true' : 'false');
+        if (!this.isActive) this.targets.forEach(el => el.removeAttribute('contenteditable'));
+        toast(this.isActive ? 'Edit mode on: click any text' : 'Edit mode off');
+    }
+    download() {
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelector('body').classList.remove('editing');
+        clone.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+        const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = 'presentation.html'; a.click();
+        toast('Saved a copy of the edited deck');
+    }
+    wire() {
+        const hot = document.getElementById('editHotzone'), btn = document.getElementById('editToggle');
+        let t = null;
+        const hide = () => { t = setTimeout(() => { if (!this.isActive) btn.classList.remove('show'); }, 400); };
+        hot.addEventListener('mouseenter', () => { clearTimeout(t); btn.classList.add('show'); });
+        hot.addEventListener('mouseleave', hide);
+        btn.addEventListener('mouseenter', () => clearTimeout(t));
+        btn.addEventListener('mouseleave', hide);
+        btn.addEventListener('click', () => this.toggleEditMode());
+        hot.addEventListener('click', () => this.toggleEditMode());
+        document.addEventListener('input', () => this.save());
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); this.download(); return; }
+            if ((e.key === 'e' || e.key === 'E') && !e.target.isContentEditable) this.toggleEditMode();
+            if (e.key === 'Escape' && this.isActive) this.toggleEditMode();
+        });
+    }
+}
+
+function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 1600);
+}
+
+new SlidePresentation();
+</script>
+</body>
+</html>
