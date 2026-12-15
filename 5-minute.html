@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>eBnS: 5-minute pitch</title>
 
-<!-- Fonts: Manrope for everything, JetBrains Mono for the USSD screen -->
+<!-- Fonts: Manrope for everything (JetBrains Mono kept for monospace text) -->
 <!-- Automated browsers (PDF export) get the static, fully revealed version -->
 <script>if (navigator.webdriver || /[?&]export\b/.test(location.search)) document.documentElement.classList.add('export');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -282,7 +282,7 @@ body.editing [contenteditable="true"]:focus { outline: 3px solid var(--blue); ou
         <div class="card r" style="--d:.2s;position:relative">
             <div style="display:flex;justify-content:space-between;align-items:flex-start"><div class="icon-chip"><img src="assets/icon-phone.png" alt=""></div><div class="big" style="font-size:72px;color:var(--line)">01</div></div>
             <div style="font-size:56px;font-weight:800;margin-top:40px;letter-spacing:-.02em">Pay</div>
-            <p style="font-size:28px;line-height:1.4;color:var(--ink-2);margin-top:14px">The buyer pays by MoMo, or by USSD with no data.</p>
+            <p style="font-size:28px;line-height:1.4;color:var(--ink-2);margin-top:14px">The buyer pays with the MoMo wallet she already uses.</p>
         </div>
         <div class="card r" style="--d:.45s;background:var(--blue);color:#fff">
             <div style="display:flex;justify-content:space-between;align-items:flex-start"><div class="icon-chip" style="background:rgba(255,255,255,.14)"><img src="assets/icon-lock-hold.png" alt=""></div><div class="big" style="font-size:72px;color:rgba(255,255,255,.3)">02</div></div>
@@ -328,8 +328,7 @@ body.editing [contenteditable="true"]:focus { outline: 3px solid var(--blue); ou
                     <div><div style="font-weight:800;color:var(--green-deep)">Protected by escrow with Moolre</div><div style="font-size:18px;color:var(--green-deep);line-height:1.35;margin-top:4px">The seller is paid only after you confirm delivery.</div></div>
                 </div>
                 <div class="btn pri">Pay GHS 160 with MoMo</div>
-                <div class="btn sec">No data? Dial USSD</div>
-            </div></div>
+                            </div></div>
         </div>
         <!-- Screen 3: confirmed -->
         <div class="r" style="--d:.7s">
@@ -369,7 +368,7 @@ body.editing [contenteditable="true"]:focus { outline: 3px solid var(--blue); ou
             <div class="card r" style="--d:.5s"><div class="big" style="font-size:60px;white-space:nowrap">GHS 8.00</div><p style="font-size:26px;color:var(--ink-2);margin-top:16px">commission per order</p></div>
             <div class="card r" style="--d:.65s"><div class="big" style="font-size:60px;color:var(--red)">−1.60</div><p style="font-size:26px;color:var(--ink-2);margin-top:16px">payment charges (~1%)</p></div>
             <div class="card r" style="--d:.8s;background:var(--blue-soft)"><div class="big blue" style="font-size:60px;white-space:nowrap">GHS 6.40</div><p style="font-size:26px;color:var(--ink-2);margin-top:16px">kept per order · 80% margin</p></div>
-            <div class="card r" style="--d:1s;background:var(--ink);color:#fff"><div class="label" style="color:var(--blue-mist)">Break-even target</div><div class="big" style="font-size:60px;margin-top:14px">18 orders / day</div><p style="font-size:26px;opacity:.8;margin-top:14px">547 a month, targeted for Month 9.</p></div>
+            <div class="card r" style="--d:1s;background:var(--ink);color:#fff"><div class="label" style="color:var(--blue-mist)">Covers running costs</div><div class="big" style="font-size:60px;margin-top:14px">18 orders / day</div><p style="font-size:26px;opacity:.8;margin-top:14px">547 a month. Target: Month 9.</p></div>
         </div>
     </div>
     <div class="src">Delivery is paid by the buyer at checkout and passed straight to the delivery partner. It is not in our revenue or our costs.</div>
@@ -380,7 +379,7 @@ body.editing [contenteditable="true"]:focus { outline: 3px solid var(--blue); ou
      ========================================================= -->
 <section class="slide" data-title="Numbers at a glance">
     <div class="hdr"><span class="sec">FINANCIALS</span><span>07 / 10</span></div>
-    <h2 class="t r" style="font-size:72px">Year 1: build. Year 2: break even. <em>Year 3: profit.</em></h2>
+    <h2 class="t r" style="font-size:68px;text-wrap:balance">Year 1: build. Year 2: we pay ourselves and break even. <em>Year 3: profit.</em></h2>
     <!-- Three years, one card each -->
     <div style="position:absolute;left:120px;right:120px;top:320px;display:grid;grid-template-columns:repeat(3,1fr);gap:36px">
         <div class="card r yr" style="--d:.2s">
@@ -392,8 +391,8 @@ body.editing [contenteditable="true"]:focus { outline: 3px solid var(--blue); ou
         <div class="card r yr" style="--d:.4s;background:var(--blue-soft)">
             <div class="label">Year 2</div>
             <div class="yr-k">Revenue</div><div class="big yr-v blue">GHS 144K</div>
-            <div class="big yr-p" style="margin-top:30px;font-size:48px">Target: break even</div>
-            <p class="yr-n">Best case: GHS 32K profit</p>
+            <div class="big yr-p" style="margin-top:30px;font-size:42px;line-height:1.05">Break even, with founder salaries</div>
+            <p class="yr-n">Best case without salaries: GHS 32K profit</p>
         </div>
         <div class="card r yr" style="--d:.6s;background:var(--blue);color:#fff">
             <div class="label" style="color:rgba(255,255,255,.75)">Year 3</div>
@@ -411,7 +410,7 @@ body.editing [contenteditable="true"]:focus { outline: 3px solid var(--blue); ou
         .yr-n{font-size:24px;line-height:1.35;color:var(--ink-2);margin-top:10px}
     </style>
     <div class="r" style="position:absolute;left:120px;right:120px;top:786px;--d:.9s;background:var(--ink);color:#fff;border-radius:24px;padding:34px 44px;font-size:32px;font-weight:700;line-height:1.3">
-        <span style="color:var(--blue-mist)">Monthly break-even target: Month 9</span> · Slower case: Month 12 · Cash stays positive in both</div>
+        <span style="color:var(--blue-mist)">Monthly running costs covered: target Month 9</span> · Slower case: Month 12 · Cash stays positive in both</div>
     <div class="src">Our own projections, assuming no founder salaries in Year 1. Profit after illustrative 25% tax.</div>
 </section>
 
@@ -428,7 +427,7 @@ body.editing [contenteditable="true"]:focus { outline: 3px solid var(--blue); ou
     <div style="position:absolute;left:120px;right:120px;bottom:90px;display:grid;grid-template-columns:repeat(4,1fr);gap:48px;color:#fff">
         <div class="r ms" style="--d:1s"><b>Week 2</b><p>Registrations done; delivery partners shortlisted</p></div>
         <div class="r ms" style="--d:1.15s"><b>Week 9</b><p>Launch: 20 verified sellers, Moolre escrow live</p></div>
-        <div class="r ms" style="--d:1.3s"><b>Month 9</b><p>Monthly break-even target</p></div>
+        <div class="r ms" style="--d:1.3s"><b>Month 9</b><p>Target: monthly running costs covered</p></div>
         <div class="r ms" style="--d:1.45s"><b>Month 12</b><p>80 sellers · GHS 760K to young sellers</p></div>
     </div>
     <style>.ms{border-top:4px solid rgba(255,255,255,.5);padding-top:24px}.ms b{font-size:48px;font-weight:800;letter-spacing:-.02em}.ms p{font-size:25px;line-height:1.35;margin-top:10px;opacity:.92}</style>
@@ -445,7 +444,7 @@ body.editing [contenteditable="true"]:focus { outline: 3px solid var(--blue); ou
         <div style="flex:27000;background:var(--blue)"></div><div style="flex:12246;background:var(--ink)"></div><div style="flex:6500;background:var(--blue-mist)"></div><div style="flex:3000;background:var(--green)"></div><div style="flex:1254;background:var(--muted)"></div>
     </div>
     <div style="position:absolute;left:120px;right:120px;top:410px">
-        <div class="r fu" style="--d:.3s"><i style="background:var(--blue)"></i><b>Runway to break-even</b><span class="fu-a">GHS 27,000</span><span class="fu-p">54%</span><p>Keeps eBnS running until our monthly break-even target, Month 9</p></div>
+        <div class="r fu" style="--d:.3s"><i style="background:var(--blue)"></i><b>Runway to Month 9</b><span class="fu-a">GHS 27,000</span><span class="fu-p">54%</span><p>Keeps eBnS running until each month pays for itself, by Month 9</p></div>
         <div class="r fu" style="--d:.4s"><i style="background:var(--ink)"></i><b>Set-up &amp; registrations</b><span class="fu-a">GHS 12,246</span><span class="fu-p">24%</span><p>Company and data protection registration, legal and launch set-up</p></div>
         <div class="r fu" style="--d:.5s"><i style="background:var(--blue-mist)"></i><b>Launch marketing</b><span class="fu-a">GHS 6,500</span><span class="fu-p">13%</span><p>Micro-influencers and campus ambassadors to sign our first sellers</p></div>
         <div class="r fu" style="--d:.6s"><i style="background:var(--green)"></i><b>Refund reserve</b><span class="fu-a">GHS 3,000</span><span class="fu-p">6%</span><p>Protects every buyer from day one</p></div>
@@ -566,47 +565,19 @@ body.editing [contenteditable="true"]:focus { outline: 3px solid var(--blue); ou
                 <div><div style="font-weight:800;color:var(--green-deep)">Protected by escrow with Moolre</div><div style="font-size:18px;color:var(--green-deep);line-height:1.35;margin-top:4px">The seller is paid only after you confirm delivery.</div></div>
             </div>
             <div class="btn pri">Pay GHS 160 with MoMo</div>
-            <div class="btn sec">No data? Dial USSD</div>
-        </div></div>
+                    </div></div>
     </div>
     <div style="position:absolute;left:120px;top:420px;width:900px;display:flex;flex-direction:column;gap:44px">
         <div class="r" style="--d:.5s;display:flex;gap:36px"><div class="big blue" style="font-size:72px;width:60px">1</div><div><div style="font-size:42px;font-weight:800">Escrow, up front</div><p style="font-size:30px;color:var(--ink-2);margin-top:8px;line-height:1.35">She sees her money is protected before she pays.</p></div></div>
         <div class="r" style="--d:.7s;display:flex;gap:36px"><div class="big blue" style="font-size:72px;width:60px">2</div><div><div style="font-size:42px;font-weight:800">MoMo in two taps</div><p style="font-size:30px;color:var(--ink-2);margin-top:8px;line-height:1.35">No new app. No card. The wallet she already uses.</p></div></div>
-        <div class="r" style="--d:.9s;display:flex;gap:36px"><div class="big blue" style="font-size:72px;width:60px">3</div><div><div style="font-size:42px;font-weight:800">No data? USSD</div><p style="font-size:30px;color:var(--ink-2);margin-top:8px;line-height:1.35">Works on any phone, even without internet.</p></div></div>
     </div>
 </section>
 
 <!-- =========================================================
-     A4 · USSD
+     A4 · TRUST & SAFETY
      ========================================================= -->
-<section class="slide on-blue" data-title="A4 · USSD" style="background:var(--blue);color:#fff">
-    <div class="edge" style="top:0;height:1080px"></div>
-    <div class="hdr"><span class="sec">PRODUCT</span><span>A4</span></div>
-    <div class="r" style="position:absolute;left:180px;top:250px;font-size:44px;font-weight:600;opacity:.85;--d:.2s">And one more thing.</div>
-    <h2 class="r" style="position:absolute;left:180px;top:330px;width:1000px;font-size:128px;font-weight:800;line-height:1;letter-spacing:-.045em;--d:.8s">It works <span style="color:var(--ink)">without internet.</span></h2>
-    <p class="r" style="position:absolute;left:180px;top:660px;width:880px;font-size:36px;line-height:1.4;font-weight:500;--d:1.2s">USSD checkout means anyone with a basic phone, and no mobile data, can buy safely.</p>
-    <!-- Feature phone -->
-    <div class="r-scale" style="position:absolute;right:220px;top:150px;width:420px;height:800px;background:var(--ink);border-radius:60px 60px 90px 90px;padding:40px 36px;box-shadow:0 50px 100px -30px rgba(0,0,0,.5);--d:.5s">
-        <div style="background:#C9E4D0;border-radius:14px;height:300px;padding:26px;font-family:var(--mono);color:#13241A;font-size:24px;line-height:1.5;font-weight:500;white-space:pre-line">eBnS Pay
-Pay GHS 160 to
-Ama’s Closet?
-<b>1. Confirm</b>
-2. Cancel</div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:34px;font-weight:800;font-size:28px;color:#fff;text-align:center">
-            <div class="key">1</div><div class="key">2</div><div class="key">3</div>
-            <div class="key">4</div><div class="key">5</div><div class="key">6</div>
-            <div class="key">7</div><div class="key">8</div><div class="key">9</div>
-            <div class="key">*</div><div class="key">0</div><div class="key">#</div>
-        </div>
-    </div>
-    <style>.key{background:rgba(255,255,255,.1);border-radius:22px;padding:14px 0}.key:first-child{background:var(--blue)}</style>
-</section>
-
-<!-- =========================================================
-     A5 · TRUST & SAFETY
-     ========================================================= -->
-<section class="slide" data-title="A5 · Trust & safety">
-    <div class="hdr"><span class="sec">TRUST &amp; SAFETY</span><span>A5</span></div>
+<section class="slide" data-title="A4 · Trust & safety">
+    <div class="hdr"><span class="sec">TRUST &amp; SAFETY</span><span>A4</span></div>
     <h2 class="t r">Easy for sellers to join. <em>Hard for scammers to fake.</em></h2>
     <div class="body" style="display:grid;grid-template-columns:1fr 1fr;gap:48px;top:320px;bottom:90px">
         <div class="card r" style="--d:.2s;padding:52px">
@@ -632,10 +603,10 @@ Ama’s Closet?
 </section>
 
 <!-- =========================================================
-     A6 · DELIVERY
+     A5 · DELIVERY
      ========================================================= -->
-<section class="slide" data-title="A6 · Delivery">
-    <div class="hdr"><span class="sec">DELIVERY</span><span>A6</span></div>
+<section class="slide" data-title="A5 · Delivery">
+    <div class="hdr"><span class="sec">DELIVERY</span><span>A5</span></div>
     <h2 class="t r">No warehouse. Sellers ship direct. <em>We protect the money.</em></h2>
     <!-- How an order moves: three numbered steps -->
     <div style="position:absolute;left:120px;top:330px;width:780px;display:flex;flex-direction:column;gap:24px">
@@ -678,10 +649,10 @@ Ama’s Closet?
 </section>
 
 <!-- =========================================================
-     A7 · COMPETITION
+     A6 · COMPETITION
      ========================================================= -->
-<section class="slide" data-title="A7 · Competition">
-    <div class="hdr"><span class="sec">COMPETITION</span><span>A7</span></div>
+<section class="slide" data-title="A6 · Competition">
+    <div class="hdr"><span class="sec">COMPETITION</span><span>A6</span></div>
     <h2 class="t r">Only eBnS protects buyers <em>and</em> serves small sellers.</h2>
     <!-- 2×2 positioning map -->
     <div class="r-scale" style="position:absolute;left:180px;top:320px;width:760px;height:620px;--d:.2s">
@@ -711,10 +682,10 @@ Ama’s Closet?
 </section>
 
 <!-- =========================================================
-     A8 · GO-TO-MARKET
+     A7 · GO-TO-MARKET
      ========================================================= -->
-<section class="slide" data-title="A8 · Go-to-market">
-    <div class="hdr"><span class="sec">GO-TO-MARKET</span><span>A8</span></div>
+<section class="slide" data-title="A7 · Go-to-market">
+    <div class="hdr"><span class="sec">GO-TO-MARKET</span><span>A7</span></div>
     <h2 class="t r">Every seller we sign <em>brings their own buyers.</em></h2>
     <div class="r-scale" style="position:absolute;left:120px;top:300px;width:1000px;height:700px;--d:.2s">
         <svg viewBox="0 0 1000 700" width="1000" height="700" style="position:absolute;inset:0">
@@ -748,10 +719,10 @@ Ama’s Closet?
 </section>
 
 <!-- =========================================================
-     A9 · IMPACT
+     A8 · IMPACT
      ========================================================= -->
-<section class="slide" data-title="A9 · Impact">
-    <div class="hdr"><span class="sec">IMPACT · YEAR 1</span><span>A9</span></div>
+<section class="slide" data-title="A8 · Impact">
+    <div class="hdr"><span class="sec">IMPACT · YEAR 1</span><span>A8</span></div>
     <h2 class="t r">Young Ghanaians building <em>businesses they own.</em></h2>
     <div style="position:absolute;left:120px;right:120px;top:340px;display:grid;grid-template-columns:repeat(3,1fr);gap:0">
         <div class="r" style="--d:.2s;padding-right:48px;border-right:2px solid var(--line)"><div class="big blue" style="font-size:150px">80</div><p style="font-size:30px;margin-top:20px;font-weight:500;line-height:1.35">young sellers running real businesses</p></div>
@@ -768,10 +739,10 @@ Ama’s Closet?
 </section>
 
 <!-- =========================================================
-     A10 · TEAM & TRACTION
+     A9 · TEAM & TRACTION
      ========================================================= -->
-<section class="slide" data-title="A10 · Team & traction">
-    <div class="hdr"><span class="sec">TEAM &amp; TRACTION</span><span>A10</span></div>
+<section class="slide" data-title="A9 · Team & traction">
+    <div class="hdr"><span class="sec">TEAM &amp; TRACTION</span><span>A9</span></div>
     <h2 class="t r">We didn’t just plan it. <em>We built it.</em></h2>
     <!-- Founders (left column) -->
     <div style="position:absolute;left:120px;top:310px;width:560px;display:flex;flex-direction:column;gap:20px">
@@ -817,11 +788,11 @@ Ama’s Closet?
 </section>
 
 <!-- =========================================================
-     A11 · FINANCIALS 1
+     A10 · FINANCIALS 1
      ========================================================= -->
-<section class="slide" data-title="A11 · Financials 1">
-    <div class="hdr"><span class="sec">FINANCIALS · 1 OF 3</span><span>A11</span></div>
-    <h2 class="t r" style="font-size:72px">Year 1: build. Year 2: break even. <em>Year 3: profit.</em></h2>
+<section class="slide" data-title="A10 · Financials 1">
+    <div class="hdr"><span class="sec">FINANCIALS · 1 OF 3</span><span>A10</span></div>
+    <h2 class="t r" style="font-size:68px;text-wrap:balance">Year 1: build. Year 2: we pay ourselves and break even. <em>Year 3: profit.</em></h2>
     <table class="pl r" style="position:absolute;left:120px;top:300px;width:1140px;--d:.2s">
         <thead><tr><th>GHS</th><th>Year 1</th><th>Year 2</th><th>Year 3</th></tr></thead>
         <tbody>
@@ -845,7 +816,7 @@ Ama’s Closet?
         .pl .tot td.neg{color:var(--red)}
     </style>
     <div style="position:absolute;right:120px;top:300px;width:440px;display:flex;flex-direction:column;gap:24px">
-        <div class="card r" style="--d:.4s;background:var(--blue);color:#fff;padding:34px 40px"><div class="big" style="font-size:68px">Month 9</div><p style="font-size:24px;margin-top:10px;opacity:.9">monthly break-even target</p></div>
+        <div class="card r" style="--d:.4s;background:var(--blue);color:#fff;padding:34px 40px"><div class="big" style="font-size:68px">Month 9</div><p style="font-size:24px;margin-top:10px;opacity:.9">target: monthly running costs covered</p></div>
         <div class="card r" style="--d:.55s;padding:34px 40px"><div class="big blue" style="font-size:68px">80%</div><p style="font-size:24px;margin-top:10px;color:var(--ink-2)">gross margin on every order</p></div>
         <div class="card r" style="--d:.7s;padding:34px 40px"><div class="big" style="font-size:68px">~GHS 20K</div><p style="font-size:24px;margin-top:10px;color:var(--ink-2)">lowest cash balance (Month 8)</p></div>
     </div>
@@ -853,10 +824,10 @@ Ama’s Closet?
 </section>
 
 <!-- =========================================================
-     A12 · FINANCIALS 2
+     A11 · FINANCIALS 2
      ========================================================= -->
-<section class="slide" data-title="A12 · Financials 2">
-    <div class="hdr"><span class="sec">FINANCIALS · 2 OF 3</span><span>A12</span></div>
+<section class="slide" data-title="A11 · Financials 2">
+    <div class="hdr"><span class="sec">FINANCIALS · 2 OF 3</span><span>A11</span></div>
     <h2 class="t r">Target for Month 9: each month’s profit <em>covers its running costs.</em></h2>
     <div class="r" style="position:absolute;left:120px;top:320px;width:1080px;height:640px;--d:.2s">
         <svg viewBox="0 0 1080 640" width="1080" height="640" font-family="Manrope, sans-serif">
@@ -874,7 +845,7 @@ Ama’s Closet?
             <!-- gross profit from orders -->
             <polyline class="draw" points="150,529 230,509 310,483 390,442 470,417 550,386 630,335 710,294 790,253 870,212 950,171 1030,125" fill="none" stroke="var(--blue)" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
             <circle cx="790" cy="253" r="14" fill="var(--blue)" stroke="#fff" stroke-width="5"/>
-            <text x="806" y="44" font-size="22" font-weight="800" fill="var(--ink)">Break-even target</text>
+            <text x="806" y="44" font-size="22" font-weight="800" fill="var(--ink)">Costs covered (target)</text>
             <g font-size="22" font-weight="800"><text x="1030" y="110" text-anchor="end" fill="var(--blue)">Gross profit</text><text x="1030" y="316" text-anchor="end" fill="var(--red)">Running costs</text></g>
         </svg>
     </div>
@@ -892,10 +863,10 @@ Ama’s Closet?
 </section>
 
 <!-- =========================================================
-     A13 · FINANCIALS 3
+     A12 · FINANCIALS 3
      ========================================================= -->
-<section class="slide" data-title="A13 · Financials 3">
-    <div class="hdr"><span class="sec">FINANCIALS · 3 OF 3</span><span>A13</span></div>
+<section class="slide" data-title="A12 · Financials 3">
+    <div class="hdr"><span class="sec">FINANCIALS · 3 OF 3</span><span>A12</span></div>
     <h2 class="t r">Our assumptions, and <em>what happens if we’re wrong.</em></h2>
     <div class="card r" style="position:absolute;left:120px;top:320px;width:700px;height:640px;--d:.2s;padding:48px">
         <div class="label">Key assumptions</div>
@@ -911,7 +882,7 @@ Ama’s Closet?
     <style>.as .big{font-size:54px;color:var(--blue)}.as p{font-size:22px;color:var(--ink-2);margin-top:8px;line-height:1.35}</style>
     <div style="position:absolute;left:900px;right:120px;top:320px">
         <table class="sc r" style="width:100%;--d:.4s">
-            <thead><tr><th></th><th>Break-even</th><th>Lowest cash</th></tr></thead>
+            <thead><tr><th></th><th>Costs covered</th><th>Lowest cash</th></tr></thead>
             <tbody>
                 <tr><td><b>Our plan</b><span>As modelled</span></td><td class="v blue">Month 9</td><td class="v">~GHS 20K</td></tr>
                 <tr><td><b>30% fewer orders</b><span>Every month</span></td><td class="v">Month 12</td><td class="v">~GHS 15K</td></tr>
